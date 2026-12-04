@@ -1,0 +1,8 @@
+{
+  "data_dir": "data",
+  "use_ai_models": true,
+  "enable_ocr": true,
+  "enable_transcription": false,
+  "video_frames": 8,
+  "port": 8765
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archival Retrieval System</title>
+<link rel="stylesheet" href="/ui/style.css">
+<script src="/ui/vendor/vis-network.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true"><rect x="4" y="6" width="24" height="7" rx="1.5"/><rect x="6" y="13" width="20" height="14" rx="1.5"/><rect x="12" y="17" width="8" height="2.5" rx="1"/></svg>
+      <div><div class="brand-name">Archive</div><div class="brand-sub">Retrieval System</div></div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-label">Library</div>
+      <button data-view="all" class="active"><span class="ico" data-icon="all"></span>All items<span class="count" data-count="all">0</span></button>
+      <button data-view="pdf"><span class="ico" data-icon="pdf"></span>PDFs<span class="count" data-count="pdf">0</span></button>
+      <button data-view="image"><span class="ico" data-icon="image"></span>Photographs<span class="count" data-count="image">0</span></button>
+      <button data-view="video"><span class="ico" data-icon="video"></span>Videos<span class="count" data-count="video">0</span></button>
+      <button data-view="document"><span class="ico" data-icon="document"></span>Documents<span class="count" data-count="document">0</span></button>
+      <div class="nav-label">Explore</div>
+      <button data-view="ask"><span class="ico" data-icon="ask"></span>Ask the archive</button>
+      <button data-view="graph"><span class="ico" data-icon="graph"></span>Knowledge graph</button>
+      <button data-view="timeline"><span class="ico" data-icon="timeline"></span>Timeline</button>
+      <button data-view="duplicates"><span class="ico" data-icon="dupes"></span>Duplicates<span class="count" data-count="duplicates">0</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="engine" id="engine" title=""><span class="dot"></span><span id="engineText">Starting…</span></div>
+      <div class="index-status">
+        <div id="statusText">Preparing…</div>
+        <div class="bar"><div id="statusBar"></div></div>
+      </div>
+      <div class="side-actions">
+        <button id="reindexBtn" class="ghost">Re-scan</button>
+        <button id="openFolderBtn" class="ghost">Open data folder</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="search">
+        <span class="ico" data-icon="search"></span>
+        <input id="q" type="search" placeholder="Search the archive — e.g. “nuclear reactions”, “people at a protest”, “solar energy policy”" autocomplete="off" spellcheck="false">
+        <button id="imgBtn" class="img-btn" title="Search with a picture (or drag one onto the window)"><span class="ico" data-icon="camera"></span></button>
+        <input id="imgFile" type="file" accept="image/*" hidden>
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="seg" id="mode" role="radiogroup" aria-label="Search mode">
+        <button data-mode="smart" class="on" title="Meaning + keywords (recommended)">Smart</button>
+        <button data-mode="semantic" title="Only by meaning / context">Meaning</button>
+        <button data-mode="keyword" title="Exact words only">Exact</button>
+      </div>
+      <label class="relevance" title="Hide results below this relevance">
+        <span>Relevance ≥ <b id="minVal">25%</b></span>
+        <input id="min" type="range" min="5" max="80" step="5" value="25">
+      </label>
+    </header>
+
+    <section id="listView" class="view">
+      <div class="view-head">
+        <div>
+          <h1 id="viewTitle">All items</h1>
+          <p id="viewSub" class="sub"></p>
+        </div>
+        <div class="view-tools">
+          <div id="kindChips" class="chips"></div>
+          <select id="sort" title="Sort">
+            <option value="name">Name</option>
+            <option value="date">Newest</option>
+            <option value="size">Largest</option>
+            <option value="type">Type</option>
+          </select>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="empty" class="empty hidden"></div>
+    </section>
+
+    <section id="graphView" class="view hidden">
+      <div class="graph-toolbar">
+        <div class="legend" id="legend"></div>
+        <div class="graph-ctrls">
+          <label>Link strength ≥ <b id="thrVal">35%</b><input id="thr" type="range" min="15" max="80" step="5" value="35"></label>
+          <label>Links per item <b id="perVal">4</b><input id="per" type="range" min="1" max="10" step="1" value="4"></label>
+          <label class="check"><input id="entities" type="checkbox" checked> People &amp; places</label>
+          <label class="check"><input id="topics" type="checkbox"> Topic hubs</label>
+          <label class="check"><input id="hlSearch" type="checkbox" checked> Highlight search</label>
+          <button id="fitBtn" class="ghost">Fit</button>
+          <button id="physBtn" class="ghost">Freeze</button>
+        </div>
+      </div>
+      <div id="graph" class="graph"></div>
+      <div id="graphInfo" class="graph-info"></div>
+    </section>
+    <section id="askView" class="view hidden">
+      <div class="ask-wrap">
+        <div class="view-head">
+          <div>
+            <h1>Ask the archive</h1>
+            <p class="sub">Answers are written only from your own files, with numbered sources you can open. Runs privately on this computer through Ollama.</p>
+          </div>
+          <div class="ask-model">
+            <label>Model <select id="askModel"></select></label>
+            <div id="askStatus" class="ask-status"></div>
+          </div>
+        </div>
+        <form id="askForm" class="ask-form">
+          <textarea id="askInput" rows="2" placeholder="e.g. What did Bhabha propose to the Tata Trust, and when?"></textarea>
+          <button id="askBtn" class="primary" type="submit">Ask</button>
+        </form>
+        <div id="askSuggest" class="chips ask-suggest"></div>
+        <div id="askThread" class="ask-thread"></div>
+      </div>
+    </section>
+
+    <section id="timelineView" class="view hidden">
+      <div class="view-head">
+        <div>
+          <h1>Timeline</h1>
+          <p class="sub" id="tlSub"></p>
+        </div>
+        <label class="check tl-toggle"><input type="checkbox" id="tlUndated"> Show undated items</label>
+      </div>
+      <div id="tlDecades" class="chips tl-decades"></div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <button class="close" id="closeDrawer" title="Close (Esc)">×</button>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+<div id="dropZone" class="drop-zone"><div>Drop a picture to find similar items</div></div>
+<script src="/ui/app.js"></script>
+</body>
+</html>

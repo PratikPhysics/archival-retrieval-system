@@ -1,0 +1,8 @@
+# Lightweight set used by the automated tests (no AI models, no desktop window).
+flask>=3.0
+pymupdf>=1.24
+numpy>=1.24
+scikit-learn>=1.3
+pillow>=10.0
+opencv-python-headless>=4.8
+pytest>=8.0

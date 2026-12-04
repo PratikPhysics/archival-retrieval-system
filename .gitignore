@@ -1,0 +1,19 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# App data: the archive itself, index, thumbnails and downloaded AI models stay local
+data/*
+!data/README.txt
+.archive_cache/
+settings.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
